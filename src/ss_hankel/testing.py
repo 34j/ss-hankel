@@ -1,43 +1,48 @@
 from typing import Any
 
 import numpy as np
+from array_api_compat import array_namespace
 from numpy.typing import NDArray
 
 
-def asakura_example_1(z: NDArray[Any]) -> NDArray[Any]:
+def asakura_example_1(z: Any) -> Any:
     """
     Example 1 from Asakura 2009.
 
     Parameters
     ----------
-    z : NDArray[Any]
+    z : ArrayLike
         The input array of shape (...).
 
     Returns
     -------
-    NDArray[Any]
+    Any
         Matrix of shape (..., 3, 3).
 
     """
-    return np.stack(
+    xp = array_namespace(z)
+    exp_z = xp.exp(z)
+    cos_z = xp.cos(z)
+    sin_z = xp.sin(z)
+    return xp.stack(
         [
-            np.stack(
+            xp.stack(
                 [
-                    2 * np.exp(z) + np.cos(z) - 14,
-                    (z**2 - 1) * np.sin(z) + (2 * np.exp(z) + 14) * np.cos(z),
-                    2 * np.exp(z) - 14,
+                    2 * exp_z + cos_z - 14,
+                    (z**2 - 1) * sin_z + (2 * exp_z + 14) * cos_z,
+                    2 * exp_z - 14,
                 ],
                 axis=-1,
             ),
-            np.stack(
+            xp.stack(
                 [
-                    (z + 3) * (np.exp(z) - 7),
-                    np.sin(z) + (z + 3) * (np.exp(z) - 7) * np.cos(z),
-                    (z + 3) * (np.exp(z) - 7),
+                    (z + 3) * (exp_z - 7),
+                    sin_z + (z + 3) * (exp_z - 7) * cos_z,
+                    (z + 3) * (exp_z - 7),
                 ],
                 axis=-1,
             ),
-            np.stack([np.exp(z) - 7, (np.exp(z) - 7) * np.cos(z), np.exp(z) - 7], axis=-1),
+            xp.stack([exp_z - 7, (exp_z - 7) * cos_z, exp_z - 7], axis=-1),
         ],
         axis=-2,
     )

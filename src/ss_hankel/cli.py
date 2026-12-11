@@ -76,11 +76,11 @@ def main(
         num_vectors=num_vectors,
         max_order=max_order,
         circle_n_points=circle_n_points,
-        circle_radius=circle_radius,
-        circle_center=circle_center,
+        circle_radius=np.asarray(circle_radius),
+        circle_center=np.asarray(circle_center),
         rtol=rtol,
         atol=atol,
-        rng=np.random.default_rng(seed),
+        rng=seed,
     )
     result = {
         "eigenvalues": eig.eigval,

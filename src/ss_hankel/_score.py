@@ -1,10 +1,9 @@
 from typing import Any
 
-import numpy as np
-from numpy.typing import NDArray
+from array_api_compat import array_namespace
 
 
-def score(feigval: NDArray[Any], eigvec: NDArray[Any], /, ord: Any = None) -> NDArray[Any]:
+def score(feigval: Any, eigvec: Any, /, ord: Any = None) -> Any:
     """
     Compute the accuracy of the solution of the eigenvalue problem.
 
@@ -12,35 +11,40 @@ def score(feigval: NDArray[Any], eigvec: NDArray[Any], /, ord: Any = None) -> ND
 
     Parameters
     ----------
-    feigval : NDArray[Any]
+    feigval : ArrayLike
         The function evaluated at the eigenvalues (..., n_eig, n, n).
-    eigvec : NDArray[Any]
+    eigvec : ArrayLike
         The eigenvectors of shape (..., n, n_eig).
     ord : Any, optional
-        Order of the norm to be passed to np.linalg.norm, by default None
+        Order of the norm to be passed to vector_norm / matrix_norm, by default None.
 
     Returns
     -------
-    NDArray[Any]
+    Any
         The score of the solution.
 
     """
-    if (
-        feigval.shape[-2] == feigval.shape[-1] == eigvec.shape[-2]
+    if not (
+        feigval.ndim >= 3
+        and eigvec.ndim >= 2
+        and feigval.shape[-2] == feigval.shape[-1] == eigvec.shape[-2]
         and feigval.shape[-3] == eigvec.shape[-1]
         and feigval.shape[:-3] == eigvec.shape[:-2]
     ):
-        pass
-    else:
         raise ValueError(
             "feigval should be of shape (..., n_eig, n, n)"
             " and eigvec should be of shape (..., n, n_eig), "
             f"but got {feigval.shape=} and {eigvec.shape=}"
         )
 
-    eigvec = np.swapaxes(eigvec, -1, -2)
+    xp = array_namespace(feigval, eigvec)
+    eigvec_t = xp.matrix_transpose(eigvec)
+    vec_ord = 2 if ord is None else ord
+    mat_norm = (
+        xp.linalg.matrix_norm(feigval) if ord is None else xp.linalg.matrix_norm(feigval, ord=ord)
+    )
     return (
-        np.linalg.norm(np.matmul(feigval, eigvec[..., None])[..., 0], axis=-1)
-        / np.linalg.norm(eigvec, axis=-1)
-        / np.linalg.norm(feigval, axis=(-2, -1))
+        xp.linalg.vector_norm(xp.matmul(feigval, eigvec_t[..., None])[..., 0], ord=vec_ord, axis=-1)
+        / xp.linalg.vector_norm(eigvec_t, ord=vec_ord, axis=-1)
+        / mat_norm
     )
