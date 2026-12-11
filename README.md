@@ -84,8 +84,8 @@ eig = ss_h_circle(
     num_vectors=2,
     max_order=8,
     circle_n_points=128, # number of integration points
-    circle_radius=3, # radius of the contour
-    circle_center=0, # center of the contour
+    circle_radius=np.asarray(3), # radius of the contour
+    circle_center=np.asarray(0), # center of the contour
 )
 print(f"Eigenvalues: {eig.eigval}") # eigenvalues inside the contour
 print(f"Eigenvectors: {eig.eigvec}") # corresponding eigenvectors
@@ -99,10 +99,11 @@ Eigenvectors: [[-0.45042759-0.61296714j]
 |f(λ)v|/|f(λ)||v|: [1.37836544e-15]
 ```
 
-- **Batch calculation** (function and/or contour) is supported.
-  - Steps until SVD are batched. Function evaluations are batched (called only once).
-  - Only the final step (solving small generalized eigenvalue problem) is not batched because the size of the eigenvalue problem (the number of eigenvalues in the contour) might be different and moreover `scipy.linalg.eig` does not support batch calculation.
-- Since random matrices `U,V` are used in the algorithm, the results may vary slightly on each run. `np.random.Generator` can be passed to control the randomness.
+- **Batch calculation** (function and/or contour) is supported end-to-end via `array-api-compat` (NumPy, PyTorch, etc.).
+  - All steps including the SVD-reduced standard eigenvalue solve are batched across contour/function dimensions. Function evaluations are called only once.
+  - Batched outputs `eigval` and `eigvec` are rectangular arrays padded with `NaN` past each item's `neigval`, accompanied by `eigval_valid`.
+- Both SVD-reduced Block SS-Hankel (`method="hankel"`, default) and Beyn Algorithm 2 (`method="beyn"`, no left random matrix `U`) are supported.
+- Since random matrices `U,V` are used in the algorithm, the results may vary slightly on each run. `rng` (an `int` seed, backend generator, or JAX key via `array-api-random`) can be passed to control the randomness.
 - To get **zeros of an analytic function**, set `lambda x: f(x)[..., None, None]` as an argument. The SS-Hankel method for 1x1 matrix is completely equivalent to the Kravanja (1999)'s derivative-free root-finding method.
 - The default parameters are set to be impractically small. Consider increasing `circle_n_points` and `max_order` based on the problem and `num_vectors` based on the matrix size.
 - The number of eigenvalues (zeros) inside the contour is estimated by evaluating the numerical rank of the Hankel matrix. By default the singular values below the largest gap between singular values are considered meaningless, as propsed in Xiao (2016), but the behaviour can be controlled by manually setting `rtol`. `atol` (default: `1e-6`) is useful in the case when no eigenvalues are inside the contour.

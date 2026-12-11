@@ -27,10 +27,12 @@ classifiers = [
   "Topic :: Software Development :: Libraries",
 ]
 dependencies = [
+  "array-api-compat>=1.14",
+  "array-api-random>=1.1",
   "attrs>=25.3",
   "cyclopts>=3.14.2",
+  "numpy>=2",
   "rich>=10",
-  "scipy>=1.13.1",
   "sympy>=1.14",
   "typing-extensions>=4.13.2",
 ]
@@ -46,25 +48,31 @@ dev = [
   "packaging-34j[test]",
   "pytest",
   "pytest-cov",
+  "torch>=2.8",
   "ty",
+  "types-array-api>=1.3",
 ]
 docs = [
   "packaging-34j[docs]",
 ]
 
+[tool.uv]
+sources.array-api-random = { git = "https://github.com/34j/array-api-random", rev = "4428f155ec5453e53324c2ea2ae4b3a7532f56de" }
+
 [tool.ruff]
 extend = ".venv/ruff.toml"
 lint.extend-per-file-ignores."src/ss_hankel/_main.py" = [
   "C901",
+  "D103",
+  "DOC201",
   "DOC501",
   "N806",
-  "NPY002",
   "PLR2004",
-  "PLR6104",
+  "PLR6201",
   "RUF002",
-  "TRY301",
+  "SIM300",
 ]
-lint.extend-per-file-ignores."src/ss_hankel/_score.py" = [ "A002", "ARG001", "DOC501" ]
+lint.extend-per-file-ignores."src/ss_hankel/_score.py" = [ "A002", "DOC501", "PLR2004" ]
 lint.extend-per-file-ignores."src/ss_hankel/cli.py" = [ "A004" ]
 lint.extend-per-file-ignores."src/ss_hankel/testing.py" = [ "D401" ]
 lint.extend-per-file-ignores."tests/test_dunder_main.py" = [ "S404", "S603" ]
